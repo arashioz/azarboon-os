@@ -42,7 +42,7 @@ RSYNC_EXCLUDES=(
 echo "→ rsync به $DEPLOY_SSH:$DEPLOY_PATH"
 rsync -avz --delete "${RSYNC_EXCLUDES[@]}" "$ROOT/" "$DEPLOY_SSH:$DEPLOY_PATH/"
 
-REMOTE_CMD="cd '$DEPLOY_PATH' && docker compose --env-file .env.deploy"
+REMOTE_CMD="cd '$DEPLOY_PATH' && docker compose -f docker-compose.yml --env-file .env.deploy"
 
 case "$MODE" in
   ui)

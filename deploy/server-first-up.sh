@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# یک‌بار روی خود سرور (بعد از rsync و ساخت .env.deploy)
+# یک‌بار روی سرور — اگر OOM شد: bash deploy/server-up-lowmem.sh
 set -euo pipefail
 cd "$(dirname "$0")/.."
-docker compose --env-file .env.deploy up -d --build
+export COMPOSE_BAKE=false
+bash deploy/server-up-lowmem.sh
