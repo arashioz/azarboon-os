@@ -10,3 +10,4 @@ dist/
 coverage/
 uploads/
 frontend/.certs/
+deploy/ssl/*.pem
