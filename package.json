@@ -1,0 +1,23 @@
+{
+  "name": "azarboon-os",
+  "version": "0.1.0",
+  "private": true,
+  "description": "azarboon OS — platform monorepo (NestJS + Next.js + MongoDB)",
+  "scripts": {
+    "dev": "node scripts/dev.mjs",
+    "mongo:up": "docker compose -p azarboon-os -f compose.local up -d",
+    "mongo:down": "docker compose -p azarboon-os -f compose.local down",
+    "deploy:up": "docker compose --env-file .env.deploy up -d --build",
+    "deploy:down": "docker compose --env-file .env.deploy down",
+    "backend:dev": "npm run start:dev --prefix backend",
+    "frontend:dev": "npm run dev --prefix frontend",
+    "mobile:dev": "npm start --prefix mobile",
+    "mobile:https": "node scripts/mobile-https-dev.mjs",
+    "mobile:web": "npm run web --prefix mobile",
+    "dev:clean": "rm -rf frontend/.next && npm run dev"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2",
+    "local-ssl-proxy": "^2.0.5"
+  }
+}

@@ -1,0 +1,112 @@
+# اوبونتو / VPS — MongoDB + API + پنل وب + PWA موبایل + Nginx
+#
+#   cp .env.deploy.example .env.deploy
+#   nano .env.deploy
+#   docker compose --env-file .env.deploy up -d --build
+#
+# مسیرها روی یک دامنه:
+#   /      → پنل Next.js
+#   /m/    → اپ موبایل (PWA)
+#   /api/  → NestJS
+
+name: azarboon-os
+
+services:
+  mongo:
+    image: mongo:7
+    restart: unless-stopped
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: ${MONGO_ROOT_USER:-azarboon}
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_ROOT_PASSWORD:?set MONGO_ROOT_PASSWORD}
+      MONGO_INITDB_DATABASE: azarboon_os
+    volumes:
+      - mongo_data:/data/db
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "mongosh",
+          "--quiet",
+          "-u",
+          "${MONGO_ROOT_USER:-azarboon}",
+          "-p",
+          "${MONGO_ROOT_PASSWORD}",
+          "--authenticationDatabase",
+          "admin",
+          "--eval",
+          "db.adminCommand('ping')",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 8
+      start_period: 20s
+    networks:
+      - internal
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      PORT: 4000
+      MONGODB_URI: mongodb://${MONGO_ROOT_USER:-azarboon}:${MONGO_ROOT_PASSWORD}@mongo:27017/azarboon_os?authSource=admin
+      JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET}
+      JWT_EXPIRES_IN: ${JWT_EXPIRES_IN:-7d}
+      CORS_ORIGIN: ${CORS_ORIGIN:?set CORS_ORIGIN}
+      PUBLIC_APP_URL: ${PUBLIC_APP_URL:?set PUBLIC_APP_URL}
+      SEED_ADMIN_EMAIL: ${SEED_ADMIN_EMAIL:-admin@azarboon.local}
+      SEED_ADMIN_PASSWORD: ${SEED_ADMIN_PASSWORD:?set SEED_ADMIN_PASSWORD}
+    volumes:
+      - backend_uploads:/app/uploads
+    depends_on:
+      mongo:
+        condition: service_healthy
+    networks:
+      - internal
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    environment:
+      API_URL_INTERNAL: http://backend:4000
+      NODE_ENV: production
+    depends_on:
+      - backend
+    networks:
+      - internal
+
+  mobile:
+    build:
+      context: ./mobile
+      dockerfile: Dockerfile
+      args:
+        EXPO_PUBLIC_BASE_PATH: ${MOBILE_BASE_PATH:-/m}
+    restart: unless-stopped
+    networks:
+      - internal
+
+  nginx:
+    image: nginx:1.27-alpine
+    restart: unless-stopped
+    ports:
+      - "${HTTP_PORT:-80}:80"
+    volumes:
+      - ./deploy/nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on:
+      - frontend
+      - backend
+      - mobile
+    networks:
+      - internal
+
+volumes:
+  mongo_data:
+  backend_uploads:
+
+networks:
+  internal:
+    driver: bridge

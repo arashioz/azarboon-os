@@ -1,0 +1,37 @@
+name: azarboon-os
+
+services:
+  mongo:
+    image: mongo:7
+    container_name: azarboon-os-mongo
+    restart: unless-stopped
+    ports:
+      - "27017:27017"
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: azarboon
+      MONGO_INITDB_ROOT_PASSWORD: azarboon_dev
+      MONGO_INITDB_DATABASE: azarboon_os
+    volumes:
+      - azarboon_os_mongo_data:/data/db
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "mongosh",
+          "--quiet",
+          "-u",
+          "azarboon",
+          "-p",
+          "azarboon_dev",
+          "--authenticationDatabase",
+          "admin",
+          "--eval",
+          "db.adminCommand('ping')",
+        ]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+
+volumes:
+  azarboon_os_mongo_data:
