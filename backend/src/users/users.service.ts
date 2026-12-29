@@ -41,4 +41,9 @@ export class UsersService {
   async validatePassword(user: UserDocument, password: string): Promise<boolean> {
     return bcrypt.compare(password, user.passwordHash);
   }
+
+  async setPassword(user: UserDocument, password: string): Promise<void> {
+    user.passwordHash = await bcrypt.hash(password, 12);
+    await user.save();
+  }
 }

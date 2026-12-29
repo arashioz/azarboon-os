@@ -58,6 +58,18 @@ export class UsersSeedService implements OnModuleInit {
           existing.role = seed.role;
           await existing.save();
         }
+        const adminEmail = (
+          this.config.get<string>('SEED_ADMIN_EMAIL') ?? ''
+        ).toLowerCase();
+        if (
+          adminEmail &&
+          existing.email === adminEmail &&
+          seed.password &&
+          !(await this.users.validatePassword(existing, seed.password))
+        ) {
+          await this.users.setPassword(existing, seed.password);
+          this.logger.log(`Seed admin password synced from SEED_ADMIN_PASSWORD`);
+        }
         continue;
       }
       await this.users.createUser({
