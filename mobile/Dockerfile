@@ -9,7 +9,8 @@ ENV EXPO_NO_TELEMETRY=1
 COPY package.json package-lock.json ./
 RUN npm ci
 COPY . .
-RUN npm run pwa:icons
+# آیکون‌های PWA از قبل در public/ (اسکریپت pwa:icons فقط macOS/sips دارد)
+RUN test -f public/icon-512.png
 RUN npx expo export -p web
 RUN node scripts/patch-dist-base.mjs dist
 

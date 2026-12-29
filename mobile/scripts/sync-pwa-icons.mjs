@@ -17,6 +17,20 @@ if (!fs.existsSync(src)) {
   process.exit(1);
 }
 
+if (process.platform !== "darwin") {
+  const have =
+    fs.existsSync(path.join(pub, "icon-512.png")) &&
+    fs.existsSync(path.join(pub, "apple-touch-icon.png"));
+  if (have) {
+    console.log("✓ public/ icons موجود — pwa:icons فقط روی macOS (sips) لازم است");
+    process.exit(0);
+  }
+  console.error(
+    "روی لینوکس/داکر: آیکون‌ها را commit کنید در public/ یا لوگو را روی Mac با npm run pwa:icons بسازید",
+  );
+  process.exit(1);
+}
+
 function sips(args) {
   const r = spawnSync("sips", args, { stdio: "inherit" });
   if (r.status !== 0) process.exit(r.status ?? 1);
