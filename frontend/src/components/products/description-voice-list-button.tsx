@@ -21,7 +21,8 @@ export function DescriptionVoiceListButton({
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const blobUrlRef = useRef<string | null>(null);
 
-  if (!voiceUrl?.trim()) return null;
+  const voiceSrc = voiceUrl?.trim() ?? "";
+  if (!voiceSrc) return null;
 
   async function toggle(e: React.MouseEvent) {
     onClick?.(e);
@@ -35,9 +36,9 @@ export function DescriptionVoiceListButton({
     const token = getToken();
     if (!token) return;
     const base = resolveApiBase();
-    const url = voiceUrl.startsWith("http")
-      ? voiceUrl
-      : `${base.replace(/\/api$/, "")}${voiceUrl}`;
+    const url = voiceSrc.startsWith("http")
+      ? voiceSrc
+      : `${base.replace(/\/api$/, "")}${voiceSrc}`;
     try {
       if (!audioRef.current) {
         const res = await fetch(url, {
