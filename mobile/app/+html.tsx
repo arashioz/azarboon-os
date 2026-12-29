@@ -1,6 +1,9 @@
 import { ScrollViewStyleReset } from "expo-router/html";
 import type { ReactNode } from "react";
 
+const webBase =
+  (process.env.EXPO_PUBLIC_BASE_PATH ?? "").replace(/\/$/, "") || "";
+
 export default function Root({ children }: { children: ReactNode }) {
   return (
     <html lang="fa" dir="rtl">
@@ -15,14 +18,19 @@ export default function Root({ children }: { children: ReactNode }) {
         <meta name="apple-mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-status-bar-style" content="default" />
         <meta name="format-detection" content="telephone=no" />
-        <link rel="manifest" href="/manifest.json" />
-        <link rel="icon" type="image/png" href="/favicon.png" />
-        <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png" />
-        <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+        <link rel="manifest" href={`${webBase}/manifest.json`} />
+        <link rel="icon" type="image/png" href={`${webBase}/favicon.png`} />
+        <link
+          rel="icon"
+          type="image/png"
+          sizes="192x192"
+          href={`${webBase}/icon-192.png`}
+        />
+        <link rel="apple-touch-icon" href={`${webBase}/apple-touch-icon.png`} />
         <link
           rel="apple-touch-icon"
           sizes="180x180"
-          href="/apple-touch-icon.png"
+          href={`${webBase}/apple-touch-icon.png`}
         />
         <meta name="apple-mobile-web-app-title" content="اذربون" />
         <meta name="theme-color" content="#fffaf5" />

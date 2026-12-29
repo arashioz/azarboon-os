@@ -37,14 +37,35 @@ export function DescriptionVoiceField({
     };
   }, [sound]);
 
+  function micDeniedMessage(): string {
+    if (Platform.OS === "web" && typeof window !== "undefined") {
+      if (!window.isSecureContext) {
+        return "ضبط ویس فقط با HTTPS باز شود (مثلاً https://IP/m/).";
+      }
+      return (
+        "اجازه میکروفون داده نشد. در مرورگر: قفل کنار آدرس → میکروفون → Allow. " +
+        "روی آیفون اگر از آیکن Home استفاده می‌کنید، یک‌بار از Safari همان آدرس را باز کنید."
+      );
+    }
+    return "اجازه میکروفون داده نشد.";
+  }
+
   async function start() {
     if (busy.current) return;
     busy.current = true;
     setStatus(null);
     try {
+      if (
+        Platform.OS === "web" &&
+        typeof navigator !== "undefined" &&
+        !navigator.mediaDevices?.getUserMedia
+      ) {
+        setStatus("مرورگر از ضبط صوت پشتیبانی نمی‌کند.");
+        return;
+      }
       const perm = await Audio.requestPermissionsAsync();
       if (!perm.granted) {
-        setStatus("اجازه میکروفون داده نشد.");
+        setStatus(micDeniedMessage());
         return;
       }
       await Audio.setAudioModeAsync({
@@ -58,8 +79,16 @@ export function DescriptionVoiceField({
       await rec.startAsync();
       setRecording(rec);
       onClearVoice(false);
-    } catch {
-      setStatus("شروع ضبط ناموفق بود.");
+    } catch (e) {
+      const name =
+        e && typeof e === "object" && "name" in e
+          ? String((e as { name?: string }).name)
+          : "";
+      if (name === "NotAllowedError" || name === "PermissionDeniedError") {
+        setStatus(micDeniedMessage());
+      } else {
+        setStatus("شروع ضبط ناموفق بود.");
+      }
     } finally {
       busy.current = false;
     }
